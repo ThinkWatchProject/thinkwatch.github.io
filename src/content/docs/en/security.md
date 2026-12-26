@@ -6,7 +6,7 @@ This document describes the security architecture, mechanisms, and hardening pra
 
 ## 1. Authentication
 
-ThinkWatch supports three authentication mechanisms. The gateway accepts any of them; the console management API requires JWT.
+ThinkWatch supports three authentication mechanisms. The gateway accepts `tw-*` API keys. Browser console requests use HttpOnly cookies plus ECDSA request signatures; JWTs are not accepted as a gateway credential.
 
 ### 1.1 JWT Tokens
 
@@ -50,7 +50,7 @@ API keys provide long-lived authentication for programmatic access to the gatewa
 | Property        | Detail                                           |
 | --------------- | ------------------------------------------------ |
 | Format          | Prefixed with `tw-` (e.g. `tw-sk-a1b2c3d4...`)  |
-| Storage         | SHA-256 hash stored in PostgreSQL                |
+| Storage         | keyed HMAC-SHA256 hash stored in PostgreSQL                |
 | Validation      | Middleware hashes the incoming key and looks it up (filters `deleted_at IS NULL`) |
 | Scoping         | Optional `allowed_models` restriction            |
 | Rate limiting   | Optional per-key RPM limit, enforced via Redis   |
@@ -186,7 +186,7 @@ All password-setting operations (registration, setup wizard, password change, ad
 
 ### 3.4 API Key Hashing
 
-API keys are hashed with SHA-256 before storage. This is a one-way operation; the original key cannot be derived from the hash. The raw key is returned to the user exactly once at creation time.
+API keys are hashed with keyed HMAC-SHA256 before storage. This is a one-way operation; the original key cannot be derived from the hash. The raw key is returned to the user exactly once at creation time.
 
 ### 3.5 Encryption in Transit
 

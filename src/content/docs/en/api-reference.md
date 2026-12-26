@@ -17,7 +17,7 @@ This document provides a complete reference for every HTTP endpoint exposed by T
 | JWT      | `Authorization: Bearer <token>` | Console & Gateway  |
 | Public   | _(none)_                        | Health endpoints   |
 
-The gateway accepts **either** an API key or a JWT. Console management endpoints require a JWT unless otherwise noted. Admin endpoints additionally require the `admin` role.
+The gateway accepts **`tw-*` API keys only**. Browser console management endpoints use HttpOnly cookies and ECDSA request signatures; non-browser console clients may use a `console` API key. Admin endpoints additionally require the `admin` role.
 
 ---
 
@@ -33,7 +33,7 @@ The gateway serves three API formats on a single port, allowing clients to use w
 | `GET /v1/models`            | OpenAI Models           | All clients                                  |
 | `GET /v1/usage`             | Usage and limits of the calling key | Any client with a gateway API key |
 
-All three endpoints authenticate identically (API Key or JWT), route through the same model router and rate limiter, and produce the same usage records and audit logs.
+Gateway endpoints authenticate with an API key; console endpoints use a browser session or console API key, route through the same model router and rate limiter, and produce the same usage records and audit logs.
 
 ### Limits and budgets
 
@@ -68,7 +68,7 @@ This applies to every model, whether or not it has a reasoning setting, and cann
 
 OpenAI-compatible chat completions endpoint. Proxies requests to the configured upstream provider.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request Body
 
@@ -183,7 +183,7 @@ curl -X POST http://localhost:3000/v1/chat/completions \
 
 List the models available through the gateway. With an API key, the list holds only the models that key may use.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request
 
@@ -319,7 +319,7 @@ curl http://localhost:3000/v1/usage \
 
 Anthropic Messages API endpoint. Accepts requests in the native Anthropic format and proxies them to the configured upstream provider. This allows Claude Code and the Anthropic SDK to connect directly without format translation on the client side.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request Body
 
@@ -415,7 +415,7 @@ curl -X POST http://localhost:3000/v1/messages \
 
 OpenAI Responses API endpoint (2025 format). Accepts requests in the OpenAI Responses format, which supports both simple string inputs and structured message arrays.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request Body
 
@@ -508,7 +508,7 @@ curl -X POST http://localhost:3000/v1/responses \
 
 MCP (Model Context Protocol) Streamable HTTP transport endpoint. Accepts JSON-RPC 2.0 requests and routes them to registered MCP servers.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request Body
 
@@ -606,7 +606,7 @@ curl -X POST http://localhost:3000/mcp \
 
 Close an MCP session and release associated resources.
 
-**Authentication:** API Key or JWT
+**Authentication:** API Key
 
 #### Request Headers
 
@@ -819,20 +819,7 @@ Perform initial system setup: create the first admin user and optionally configu
 
 #### Response Body
 
-```json
-{
-  "access_token": "eyJhbGciOi...",
-  "refresh_token": "eyJhbGciOi...",
-  "token_type": "Bearer",
-  "expires_in": 900,
-  "user": {
-    "id": "uuid",
-    "email": "admin@example.com",
-    "display_name": "Admin",
-    "role": "admin"
-  }
-}
-```
+The response sets HttpOnly `__Host-access_token` and `__Secure-refresh_token` cookies. The JSON body contains session metadata and permissions; it does not expose JWT strings.
 
 #### Example
 
@@ -884,20 +871,7 @@ Authenticate with email and password to receive JWT tokens.
 
 #### Response Body
 
-```json
-{
-  "access_token": "eyJhbGciOi...",
-  "refresh_token": "eyJhbGciOi...",
-  "token_type": "Bearer",
-  "expires_in": 900,
-  "user": {
-    "id": "uuid",
-    "email": "user@example.com",
-    "display_name": "Jane Doe",
-    "role": "user"
-  }
-}
-```
+The response sets HttpOnly `__Host-access_token` and `__Secure-refresh_token` cookies. JWT strings are not returned in the JSON body.
 
 #### Example
 
@@ -980,29 +954,18 @@ Exchange a refresh token for a new access/refresh token pair.
 
 #### Request Body
 
-```json
-{
-  "refresh_token": "string"
-}
-```
+For browser sessions, send an empty JSON object and include the refresh cookie. Non-browser clients may send a refresh token in the body.
 
 #### Response Body
 
-```json
-{
-  "access_token": "eyJhbGciOi...",
-  "refresh_token": "eyJhbGciOi...",
-  "token_type": "Bearer",
-  "expires_in": 900
-}
-```
+The response rotates the HttpOnly cookies. JWT strings are not returned in the JSON body.
 
 #### Example
 
 ```bash
 curl -X POST http://localhost:3001/api/auth/refresh \
   -H "Content-Type: application/json" \
-  -d '{"refresh_token": "eyJhbGciOi..."}'
+  -d '{}' --cookie ' __Secure-refresh_token=<browser-cookie>'
 ```
 
 #### Error Responses
@@ -1054,20 +1017,7 @@ OIDC callback endpoint. The identity provider redirects here after user authenti
 
 #### Response Body
 
-```json
-{
-  "access_token": "eyJhbGciOi...",
-  "refresh_token": "eyJhbGciOi...",
-  "token_type": "Bearer",
-  "expires_in": 900,
-  "user": {
-    "id": "uuid",
-    "email": "sso-user@corp.com",
-    "display_name": "SSO User",
-    "role": "user"
-  }
-}
-```
+SSO callback sets the same HttpOnly session cookies; JWT strings are not returned in the JSON body.
 
 #### Error Responses
 
@@ -1084,7 +1034,7 @@ OIDC callback endpoint. The identity provider redirects here after user authenti
 
 Return the currently authenticated user's profile.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Response Body
 
@@ -1122,7 +1072,7 @@ An API key's own rate limits and budgets are edited on the **Limits** tab of the
 
 List all API keys belonging to the authenticated user.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Response Body
 
@@ -1156,7 +1106,7 @@ curl http://localhost:3001/api/keys \
 
 Create a new API key.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Request Body
 
@@ -1219,7 +1169,7 @@ curl -X POST http://localhost:3001/api/keys \
 
 Retrieve details for a specific API key.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Path Parameters
 
@@ -1255,7 +1205,7 @@ Retrieve details for a specific API key.
 
 Revoke an API key. This is irreversible.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Path Parameters
 
@@ -1289,7 +1239,7 @@ curl -X DELETE http://localhost:3001/api/keys/550e8400-e29b-41d4-a716-4466554400
 
 Update settings for an existing API key.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Path Parameters
 
@@ -1359,7 +1309,7 @@ curl -X PATCH http://localhost:3001/api/keys/550e8400-e29b-41d4-a716-44665544000
 
 Rotate an API key. Generates a new key value and returns it. The old key enters a grace period (configurable) during which both the old and new keys are accepted.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Path Parameters
 
@@ -1401,7 +1351,7 @@ curl -X POST http://localhost:3001/api/keys/550e8400-e29b-41d4-a716-446655440000
 
 List API keys that are expiring within the specified number of days.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Query Parameters
 
@@ -1445,7 +1395,7 @@ curl "http://localhost:3001/api/keys/expiring?days=14" \
 
 List all configured AI providers.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response Body
 
@@ -1478,7 +1428,7 @@ curl http://localhost:3001/api/admin/providers \
 
 Register a new upstream AI provider.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Request Body
 
@@ -1544,7 +1494,7 @@ curl -X POST http://localhost:3001/api/admin/providers \
 
 Retrieve details for a specific provider.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Path Parameters
 
@@ -1570,7 +1520,7 @@ Same schema as individual item in the list response.
 
 Remove a provider. Existing keys referencing its models will no longer resolve.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response
 
@@ -1601,7 +1551,7 @@ curl -X DELETE http://localhost:3001/api/admin/providers/550e8400-e29b-41d4-a716
 
 List all users in the system.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response Body
 
@@ -1631,7 +1581,7 @@ curl http://localhost:3001/api/admin/users \
 
 Create a new user (admin-provisioned).
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Request Body
 
@@ -1694,7 +1644,7 @@ curl -X POST http://localhost:3001/api/admin/users \
 
 List all registered MCP servers.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response Body
 
@@ -1727,7 +1677,7 @@ curl http://localhost:3001/api/mcp/servers \
 
 Register a new MCP server.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Request Body
 
@@ -1796,7 +1746,7 @@ curl -X POST http://localhost:3001/api/mcp/servers \
 
 Retrieve details for a specific MCP server.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Path Parameters
 
@@ -1814,7 +1764,7 @@ Same schema as individual item in the list response.
 
 Remove an MCP server registration. Active sessions will be terminated.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response
 
@@ -1835,7 +1785,7 @@ curl -X DELETE http://localhost:3001/api/mcp/servers/550e8400-e29b-41d4-a716-446
 
 Trigger tool discovery on an MCP server. Connects to the server, calls `tools/list`, and stores the discovered tools in the database.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Path Parameters
 
@@ -1889,7 +1839,7 @@ curl -X POST http://localhost:3001/api/mcp/servers/550e8400-e29b-41d4-a716-44665
 
 List all discovered MCP tools across all registered servers.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Response Body
 
@@ -1927,7 +1877,7 @@ curl http://localhost:3001/api/mcp/tools \
 
 Retrieve usage data (request counts, token counts) over time.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Query Parameters
 
@@ -1967,7 +1917,7 @@ curl "http://localhost:3001/api/analytics/usage?from=2026-03-01T00:00:00Z&group_
 
 Retrieve aggregated usage statistics (totals and averages).
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Response Body
 
@@ -1996,7 +1946,7 @@ curl http://localhost:3001/api/analytics/usage/stats \
 
 Retrieve cost data over time.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Query Parameters
 
@@ -2036,7 +1986,7 @@ curl "http://localhost:3001/api/analytics/costs?from=2026-03-01T00:00:00Z" \
 
 Retrieve aggregated cost statistics.
 
-**Authentication:** JWT
+**Authentication:** Browser session (HttpOnly cookie + request signature)
 
 #### Response Body
 
@@ -2066,7 +2016,7 @@ curl http://localhost:3001/api/analytics/costs/stats \
 
 Search audit log entries. Backed by ClickHouse for SQL-based search and analytics.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Query Parameters
 
@@ -2140,7 +2090,7 @@ curl "http://localhost:3001/api/audit/logs?q=provider.create&from=2026-03-01T00:
 
 Retrieve all settings grouped by category.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Response Body
 
@@ -2188,7 +2138,7 @@ curl http://localhost:3001/api/admin/settings \
 
 Update one or more settings. Settings are validated before being persisted.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Request Body
 
@@ -2247,7 +2197,7 @@ curl -X PATCH http://localhost:3001/api/admin/settings \
 
 Retrieve settings for a specific category.
 
-**Authentication:** JWT (Admin)
+**Authentication:** Browser session (admin permission)
 
 #### Path Parameters
 
