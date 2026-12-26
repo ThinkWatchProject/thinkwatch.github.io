@@ -439,7 +439,7 @@ The web console is a single-page application located in the `web/` directory.
 - **React 19** with TypeScript
 - **shadcn/ui** component library (Tailwind CSS-based)
 - **Simple pushState routing** (no external router library)
-- **Fetch API** for all HTTP requests, with JWT from `localStorage`
+- **Fetch API** for all HTTP requests, with HttpOnly cookies; browser requests carry an ECDSA signature
 
 ### Page Structure
 
@@ -459,7 +459,7 @@ The UI consists of approximately 20 pages organized into six groups:
 
 All pages communicate with the console server (`/api/*`) using a shared fetch wrapper that:
 
-1. Reads the JWT from `localStorage`.
+1. Reads the HttpOnly cookies; browser requests carry an ECDSA signature.
 2. Attaches it as `Authorization: Bearer <token>`.
 3. Handles 401 responses by redirecting to the login page.
 4. Parses JSON responses and surfaces errors to the UI.

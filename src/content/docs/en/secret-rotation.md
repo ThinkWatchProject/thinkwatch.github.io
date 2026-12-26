@@ -144,7 +144,7 @@ Signing keys are used for HMAC-SHA256 request signature verification on state-ch
 - **Bound to client IP** — the IP address at login is stored alongside the key; requests from a different IP are rejected
 - Delivered to the client via httpOnly cookie (`signing_key`)
 
-**Rotation:** Signing keys auto-rotate on every login and token refresh. To force rotation for a specific user, use "Force Logout" in the admin panel, which invalidates all their sessions and signing keys.
+**Rotation:** Signing keys are registered for a new logical browser session and remain stable across refresh. Force logout/re-login rotates the signing key. To force rotation for a specific user, use "Force Logout" in the admin panel, which invalidates all their sessions and signing keys.
 
 No manual rotation is needed.
 

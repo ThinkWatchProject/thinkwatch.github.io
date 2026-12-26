@@ -415,7 +415,7 @@ ThinkWatch 在 ClickHouse 中存储六种类型的日志，每种使用独立的
 | 表 / 变更 | 用途 |
 |-----------|------|
 | `system_settings` | 动态配置的键值存储，包含分类、描述和类型元数据。由 `DynamicConfig` 系统查询，可通过管理设置 UI 编辑。|
-| `api_keys.rotation_period_days` | 按密钥的自动轮换间隔。|
+| `api_keys.rotation_period_days` | 按密钥的在新的逻辑浏览器会话建立时注册，刷新令牌不会自动轮换间隔。|
 | `api_keys.inactivity_timeout_days` | 闲置 N 天后自动禁用密钥。|
 | `api_keys.last_used_at` | 最近一次使用时间戳，用于闲置超时策略。|
 | `api_keys.grace_period_expires_at` | 轮换期间允许旧密钥在宽限期到期前保持有效。|
@@ -435,7 +435,7 @@ Web 控制台是一个位于 `web/` 目录下的单页应用。
 - **React 19** + TypeScript
 - **shadcn/ui** 组件库（基于 Tailwind CSS）
 - **简单的 pushState 路由**（无外部路由库）
-- **Fetch API** 用于所有 HTTP 请求，JWT 存储在 `localStorage` 中
+- **Fetch API** 用于所有 HTTP 请求，JWT 存储在 `HttpOnly cookie / IndexedDB` 中
 
 ### 页面结构
 
@@ -455,7 +455,7 @@ UI 由约 20 个页面组成，分为六组：
 
 所有页面通过共享的 fetch 封装与控制台服务器（`/api/*`）通信，该封装会：
 
-1. 从 `localStorage` 读取 JWT。
+1. 从 `HttpOnly cookie / IndexedDB` 读取 JWT。
 2. 将其作为 `Authorization: Bearer <token>` 附加到请求中。
 3. 处理 401 响应，重定向到登录页面。
 4. 解析 JSON 响应并将错误展示到 UI 中。
