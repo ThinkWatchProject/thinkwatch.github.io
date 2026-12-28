@@ -118,7 +118,7 @@ export const liteCopy = {
         {
           id: "clients",
           title: "Connect once, switch freely",
-          body: "Claude Code, Codex, opencode and nine other clients are pointed at the gateway in one step, with the change previewed, the original file backed up and a restore always available; on Windows, Claude Code and Codex inside WSL as well. From then on, switching upstreams happens in the gateway, with no client to reconfigure or restart.",
+          body: "Claude Code, Codex, opencode and ten other clients are pointed at the gateway in one step, with the change previewed, the original file backed up and a restore always available; on Windows, Claude Code and Codex inside WSL as well. From then on, switching upstreams happens in the gateway, with no client to reconfigure or restart.",
           alt: "The Clients page: Claude Code and Codex connected, each with its own key and its requests over the last 24 hours; opencode not connected; Cursor set up by hand and in use; Continue and Antigravity CLI not yet set up; Zed and Aider not detected",
         },
         {
@@ -130,7 +130,7 @@ export const liteCopy = {
         {
           id: "mcp",
           title: "MCP servers, skills and hooks, scanned",
-          body: "The MCP servers of thirteen clients appear side by side, with third-party remote servers and inconsistent configurations marked, and can be copied or removed between clients. Client configuration, skills, hooks and project instructions are scanned for hidden characters, prompt injection, dangerous commands and overly broad permissions, and a new finding raises a notification.",
+          body: "The MCP servers of fourteen clients appear side by side, with third-party remote servers and inconsistent configurations marked, and can be copied or removed between supported clients. MiniMax Code servers can be added or edited after a preview, and a chosen project can be scanned without writing to it. Client configuration, skills, hooks and project instructions are scanned for hidden characters, prompt injection, dangerous commands and overly broad permissions, and a new finding raises a notification.",
           alt: "The MCP page: the MCP servers configured in Claude Code, Claude Desktop, Cursor, Codex, opencode, Antigravity CLI and Zed side by side, with remote third-party servers and a server configured differently in two clients marked; one high, one medium and one low finding in 11 scanned files",
         },
         {
@@ -362,7 +362,7 @@ export const liteCopy = {
         {
           id: "clients",
           title: "一次接入，随时切换",
-          body: "一键接入 Claude Code、Codex、opencode 等十二款客户端，写入前预览改动、备份原文件，随时可以还原；Windows 上 WSL 中的 Claude Code 与 Codex 同样支持。此后切换上游只在网关中完成，客户端无需改配置或重启。",
+          body: "一键接入 Claude Code、Codex、opencode 等十三款客户端，写入前预览改动、备份原文件，随时可以还原；Windows 上 WSL 中的 Claude Code 与 Codex 同样支持。此后切换上游只在网关中完成，客户端无需改配置或重启。",
           alt: "客户端页：Claude Code 与 Codex 已接管，各用一把密钥，并列出最近 24 小时的请求；opencode 尚未接管；Cursor 已手动配置并在使用；Continue 与 Antigravity CLI 尚未配置；Zed 与 Aider 未检测到",
         },
         {
@@ -374,7 +374,7 @@ export const liteCopy = {
         {
           id: "mcp",
           title: "扫描 MCP、技能与钩子",
-          body: "十三款客户端的 MCP 服务器集中显示，标出第三方远程服务器与各客户端之间不一致的配置，可以在客户端之间复制或移除。客户端配置、技能、钩子与项目指令中的隐藏字符、提示注入、危险命令与过宽权限会被找出，出现新发现时发送通知。",
+          body: "十四款客户端的 MCP 服务器集中显示，标出第三方远程服务器与各客户端之间不一致的配置，可以在支持写入的客户端之间复制或移除。MiniMax Code 支持在预览后新增或编辑 MCP，选择项目即可扫描且不会写入项目；客户端配置、技能、钩子与项目指令中的隐藏字符、提示注入、危险命令与过宽权限会被找出，出现新发现时发送通知。",
           alt: "MCP 页：Claude Code、Claude Desktop、Cursor、Codex、opencode、Antigravity CLI 与 Zed 中配置的 MCP 服务器并列显示，标出第三方远程服务器与两个客户端间配置不一致的服务器；共扫描 11 个文件，发现高、中、低风险各一项",
         },
         {
