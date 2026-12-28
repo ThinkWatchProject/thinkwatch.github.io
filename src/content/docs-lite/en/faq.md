@@ -12,7 +12,7 @@ Yes. ThinkWatch Lite and its gateway, ThinkWatch Core, are open source under the
 
 ## Which clients does ThinkWatch Lite support?
 
-ThinkWatch Lite connects twelve clients in one step on its Clients page: Claude Code, Claude Desktop, Codex (including the Codex in the ChatGPT desktop app), opencode, Pi, oh-my-pi, Grok Build, Qwen Code, Hermes Agent, Zed, Aider and DeepSeek Harness. Cursor, Continue and Antigravity CLI come with step-by-step instructions and a key created for them.
+ThinkWatch Lite connects thirteen clients in one step on its Clients page: Claude Code, Claude Desktop, Codex (including the Codex in the ChatGPT desktop app), opencode, Pi, oh-my-pi, Grok Build, Qwen Code, Hermes Agent, Zed, Aider, DeepSeek Harness and MiniMax Code. Cursor, Continue and Antigravity CLI come with step-by-step instructions and a key created for them.
 
 Other clients that use the Anthropic, OpenAI or Gemini API can use the gateway address, `http://127.0.0.1:8788` by default, with a key from the Keys page.
 
