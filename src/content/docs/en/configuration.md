@@ -16,7 +16,7 @@ This document provides a complete reference for all configuration options in Thi
 | Default   | —                                                          |
 | Example   | `postgres://thinkwatch:password@localhost:5432/thinkwatch` |
 
-PostgreSQL connection string. ThinkWatch requires PostgreSQL 15 or later.
+PostgreSQL connection string. ThinkWatch supports PostgreSQL 19 only.
 
 **Security notes:**
 - In production, use `sslmode=require` to enforce encrypted connections: `postgres://user:pass@host:5432/db?sslmode=require`

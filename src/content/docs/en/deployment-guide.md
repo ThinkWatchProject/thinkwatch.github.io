@@ -237,7 +237,7 @@ IMAGE_TAG=3.8.0 docker compose -f deploy/docker-compose.yml --env-file .env.prod
 This starts:
 - **server** -- The ThinkWatch Rust binary (gateway on port 3000, console on port 3001 internal only)
 - **web** -- nginx serving the built React SPA (port 80)
-- **postgres** -- PostgreSQL 18 with persistent volume
+- **postgres** -- PostgreSQL 19 with a persistent volume. [Migrate older PostgreSQL 18 volumes](https://github.com/ThinkWatchProject/ThinkWatch/blob/main/deploy/postgres-upgrade/README.md) before upgrading.
 - **redis** -- Redis 8 with persistent volume
 - **clickhouse** -- ClickHouse columnar database for audit logs
 

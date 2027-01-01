@@ -16,7 +16,7 @@
 | 默认值    | —                                                          |
 | 示例      | `postgres://thinkwatch:password@localhost:5432/thinkwatch` |
 
-PostgreSQL 连接字符串。ThinkWatch 需要 PostgreSQL 15 或更高版本。
+PostgreSQL 连接字符串。ThinkWatch 仅支持 PostgreSQL 19。
 
 **安全说明：**
 - 在生产环境中，使用 `sslmode=require` 强制加密连接：`postgres://user:pass@host:5432/db?sslmode=require`

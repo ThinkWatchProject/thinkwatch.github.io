@@ -237,7 +237,7 @@ IMAGE_TAG=3.8.0 docker compose -f deploy/docker-compose.yml --env-file .env.prod
 这将启动：
 - **server** —— ThinkWatch Rust 二进制文件（网关端口 3000，控制台端口 3001 仅内部访问）
 - **web** —— nginx 提供构建好的 React SPA（端口 80）
-- **postgres** —— PostgreSQL 18，带持久化卷
+- **postgres** —— PostgreSQL 19，使用持久化卷。升级前请先[迁移已有的 PostgreSQL 18 数据卷](https://github.com/ThinkWatchProject/ThinkWatch/blob/main/deploy/postgres-upgrade/README.md)。
 - **redis** —— Redis 8，带持久化卷
 - **clickhouse** —— ClickHouse 列式数据库，用于审计日志
 
